@@ -101,7 +101,7 @@ godot --headless --path criss-vs-jose -- --server --port=7777
 
 **APK**: lo genera GitHub Actions (`.github/workflows/criss-vs-jose.yml`) en
 cada cambio: descarga Godot 4.7.2 y sus plantillas oficiales, ejecuta las
-pruebas, exporta el APK (armeabi‑v7a, arm64‑v8a, x86_64) y el servidor Linux, y
+pruebas, exporta el APK *release* (armeabi‑v7a y arm64‑v8a) y el servidor Linux, y
 después instala el APK en un **emulador Android** y comprueba que llega al
 combate sin errores. El APK aparece como artefacto `criss-vs-jose-apk` de la
 ejecución. Ejecutando el workflow a mano con *publicar* activado se crea además

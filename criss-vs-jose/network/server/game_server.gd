@@ -54,7 +54,20 @@ func _on_peer_disconnected(id: int) -> void:
 	_log("Desconectado peer %d (%d en línea)" % [id, peers.size()])
 
 
+## ¿Sigue el cliente conectado? (evita enviar a quien se está desconectando)
+func _connected(id: int) -> bool:
+	if not peers.has(id):
+		return false
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet == null:
+		return false
+	var p := enet.get_peer(id)
+	return p != null and p.get_state() == ENetPacketPeer.STATE_CONNECTED
+
+
 func _kick(id: int, msg: String) -> void:
+	if not _connected(id):
+		return
 	net._s_error.rpc_id(id, msg)
 	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
 	if peer != null:
@@ -221,14 +234,16 @@ func _leave_room(id: int) -> void:
 		return
 	room.reset_to_lobby()
 	for pid in room.peer_ids():
-		net._s_opponent_left.rpc_id(pid)
+		if _connected(pid):
+			net._s_opponent_left.rpc_id(pid)
 	_broadcast_room(room)
 
 
 func _broadcast_room(room: ServerRoom) -> void:
 	var info := room.to_info()
 	for pid in room.peer_ids():
-		net._s_room.rpc_id(pid, info)
+		if _connected(pid):
+			net._s_room.rpc_id(pid, info)
 
 
 func _start_match(room: ServerRoom) -> void:
@@ -251,7 +266,8 @@ func _flush_events(room: ServerRoom) -> void:
 	if events.is_empty():
 		return
 	for pid in room.peer_ids():
-		net._s_events.rpc_id(pid, events)
+		if _connected(pid):
+			net._s_events.rpc_id(pid, events)
 
 
 func _physics_process(delta: float) -> void:
@@ -265,7 +281,8 @@ func _physics_process(delta: float) -> void:
 		if room.tick % Protocol.SNAPSHOT_EVERY_TICKS == 0:
 			var snap := room.sim.snapshot()
 			for pid in room.peer_ids():
-				net._s_snapshot.rpc_id(pid, snap)
+				if _connected(pid):
+					net._s_snapshot.rpc_id(pid, snap)
 		if room.sim.phase == MatchSim.Phase.OVER and room.sim.phase_time > 0.5:
 			room.state = Protocol.RoomState.ENDED
 			room.last_activity = _now()

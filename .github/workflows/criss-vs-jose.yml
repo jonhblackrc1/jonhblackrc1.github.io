@@ -60,37 +60,45 @@ jobs:
       - name: Preparar firma
         env:
           KEYSTORE_BASE64: ${{ secrets.CVJ_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.CVJ_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.CVJ_KEYSTORE_PASSWORD }}
         run: |
           set -e
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey \
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey \
             -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+          } >> "$GITHUB_ENV"
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "HAS_RELEASE_KEY=1" >> "$GITHUB_ENV"
+            {
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_ALIAS"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
           else
-            echo "::notice::Sin el secreto CVJ_KEYSTORE_BASE64 se genera un APK de depuración (instalable, no apto para Play Store)."
+            # Sin clave propia: APK release (optimizado) firmado con una clave temporal.
+            # Se instala sin problemas; para actualizar sin desinstalar hace falta la clave fija (secretos CVJ_*).
+            echo "::notice::Sin el secreto CVJ_KEYSTORE_BASE64 el APK se firma con una clave temporal (válido para instalar, no para Play Store)."
+            {
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/debug.keystore"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android"
+            } >> "$GITHUB_ENV"
           fi
 
       - name: Exportar APK
-        env:
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.CVJ_KEY_ALIAS }}
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.CVJ_KEYSTORE_PASSWORD }}
         run: |
           set -e
           OUT="$GITHUB_WORKSPACE/build"
           mkdir -p "$OUT/android" "$OUT/server" "$OUT/android-test"
-          if [ "${HAS_RELEASE_KEY:-0}" = "1" ]; then
-            godot --headless --path "$PROJECT" --export-release "Android" "$OUT/android/criss-vs-jose.apk"
-          else
-            godot --headless --path "$PROJECT" --export-debug "Android" "$OUT/android/criss-vs-jose.apk"
-          fi
-          # APK de prueba para el emulador: igual pero arranca en modo demo automática.
-          sed -i 's|^command_line/extra_args=.*|command_line/extra_args="--autodemo"|' "$PROJECT/export_presets.cfg"
-          godot --headless --path "$PROJECT" --export-debug "Android" "$OUT/android-test/criss-vs-jose-autodemo.apk"
+          godot --headless --path "$PROJECT" --export-release "Android" "$OUT/android/criss-vs-jose.apk"
+          # APK de prueba para el emulador (x86_64): arranca en modo demo automática.
+          sed -i -e 's|^command_line/extra_args=.*|command_line/extra_args="--autodemo"|' \
+                 -e 's|^architectures/x86_64=.*|architectures/x86_64=true|' "$PROJECT/export_presets.cfg"
+          godot --headless --path "$PROJECT" --export-release "Android" "$OUT/android-test/criss-vs-jose-autodemo.apk"
           git checkout -- "$PROJECT/export_presets.cfg"
           ls -la "$OUT/android" "$OUT/android-test"
           test -s "$OUT/android/criss-vs-jose.apk"
