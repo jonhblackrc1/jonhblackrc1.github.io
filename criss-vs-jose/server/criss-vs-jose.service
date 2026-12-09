@@ -1,0 +1,16 @@
+# Servicio systemd para ejecutar el servidor en un VPS Linux.
+# Copia el binario a /opt/criss-vs-jose/ y este archivo a /etc/systemd/system/
+#   sudo systemctl enable --now criss-vs-jose
+[Unit]
+Description=Servidor CRISS VS JOSE
+After=network-online.target
+
+[Service]
+ExecStart=/opt/criss-vs-jose/criss-vs-jose-server.x86_64 --headless --server --port=7777
+Restart=always
+RestartSec=3
+User=nobody
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="CharacterStats" format=3]
+
+[ext_resource type="Script" path="res://characters/character_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="2_ability"]
+
+[sub_resource type="Resource" id="Ability_jose_basic"]
+script = ExtResource("2_ability")
+id = &"jose_fireball"
+display_name = "Bola de Fuego"
+description = "Lanza una bola de fuego ardiente. Mantén pulsado para disparar seguido."
+kind = 0
+damage = 66.0
+cooldown = 0.55
+cast_lock = 0.14
+projectile_speed = 960.0
+projectile_radius = 15.0
+projectile_range = 740.0
+color = Color(1, 0.478431, 0.101961, 1)
+color_secondary = Color(1, 0.882353, 0.301961, 1)
+icon = 4
+cast_sound = &"cast_fire"
+impact_sound = &"hit"
+
+[sub_resource type="Resource" id="Ability_jose_special"]
+script = ExtResource("2_ability")
+id = &"jose_comet"
+display_name = "Cometa Ígneo"
+description = "Un cometa de fuego enorme que explota al impactar y quema todo alrededor."
+kind = 0
+damage = 120.0
+cooldown = 5.0
+cast_lock = 0.3
+projectile_speed = 950.0
+projectile_radius = 24.0
+projectile_range = 900.0
+explosion_radius = 120.0
+explosion_damage_ratio = 0.7
+color = Color(1, 0.301961, 0.101961, 1)
+color_secondary = Color(1, 0.8, 0.2, 1)
+icon = 5
+cast_sound = &"cast_comet"
+impact_sound = &"explosion"
+
+[sub_resource type="Resource" id="Ability_jose_shield"]
+script = ExtResource("2_ability")
+id = &"jose_magma"
+display_name = "Escudo de Magma"
+description = "Una coraza de magma que reduce el daño recibido un 65% durante 2,8 s."
+kind = 1
+damage = 0.0
+cooldown = 9.0
+cast_lock = 0.0
+shield_duration = 2.8
+shield_reduction = 0.65
+color = Color(1, 0.603922, 0.239216, 1)
+color_secondary = Color(1, 0.301961, 0.101961, 1)
+icon = 2
+cast_sound = &"shield"
+
+[sub_resource type="Resource" id="Ability_jose_ultimate"]
+script = ExtResource("2_ability")
+id = &"jose_eruption"
+display_name = "Erupción Volcánica"
+description = "Golpea el suelo y libera una onda de lava que arrasa y empuja a quien esté cerca."
+kind = 3
+damage = 240.0
+cooldown = 16.0
+cast_lock = 0.5
+area_radius = 260.0
+area_delay = 0.35
+knockback = 650.0
+color = Color(1, 0.352941, 0.121569, 1)
+color_secondary = Color(1, 0.823529, 0.247059, 1)
+icon = 6
+cast_sound = &"ult_volcano"
+impact_sound = &"explosion"
+
+[resource]
+script = ExtResource("1_stats")
+id = &"jose"
+display_name = "Jose"
+title = "Furia volcánica"
+description = "Resistente y explosivo. Jose domina el fuego del volcán y arrasa en el cuerpo a cuerpo."
+max_hp = 1150.0
+move_speed = 275.0
+body_radius = 32.0
+damage_multiplier = 1.0
+defense = 0.05
+primary_color = Color(0.909804, 0.329412, 0.117647, 1)
+secondary_color = Color(0.231373, 0.192157, 0.431373, 1)
+skin_color = Color(0.878431, 0.643137, 0.466667, 1)
+hair_color = Color(0.168627, 0.101961, 0.0705882, 1)
+accent_color = Color(0.847059, 0.117647, 0.235294, 1)
+hair_style = 1
+abilities = [SubResource("Ability_jose_basic"), SubResource("Ability_jose_special"), SubResource("Ability_jose_shield"), SubResource("Ability_jose_ultimate")]

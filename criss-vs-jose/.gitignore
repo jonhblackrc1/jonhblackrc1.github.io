@@ -1,0 +1,9 @@
+# Godot
+.godot/
+*.import.tmp
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+export_credentials.cfg
