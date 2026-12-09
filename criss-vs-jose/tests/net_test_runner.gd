@@ -11,6 +11,7 @@ var _code := ""
 var _stage := "connect"
 var _matches_done := 0
 var _timeout := 240.0
+var _shot_path := ""
 
 
 func _ready() -> void:
@@ -22,6 +23,8 @@ func _ready() -> void:
 			code_file = a.get_slice("=", 1)
 		elif a.begins_with("--port="):
 			port = int(a.get_slice("=", 1))
+		elif a.begins_with("--shot="):
+			_shot_path = a.get_slice("=", 1)
 	Game.player_name = "Test_" + role
 	Game.mode = Game.Mode.ONLINE
 	Game.autoplay = true
@@ -137,6 +140,11 @@ func _on_match_started(cfg: Dictionary) -> void:
 	_stage = "fighting"
 	Game.match_config = cfg
 	Game.goto("arena")
+	if not _shot_path.is_empty() and _matches_done == 0:
+		for k in [6.0, 12.0]:
+			await get_tree().create_timer(k * 0.5).timeout
+			get_viewport().get_texture().get_image().save_png(_shot_path.replace(".png", "_%d.png" % int(k)))
+			_log("captura guardada")
 
 
 func _check_result() -> void:

@@ -36,7 +36,7 @@ func setup(p_slot: int, p_ability: AbilityData, p_radius: float, p_key_hint: Str
 
 
 func is_ready() -> bool:
-	return cooldown_remaining <= 0.0
+	return cooldown_remaining <= 0.05
 
 
 func set_cooldown(remaining: float, total: float) -> void:

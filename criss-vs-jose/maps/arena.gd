@@ -476,7 +476,13 @@ func _add_shake(amount: float) -> void:
 func _process(delta: float) -> void:
 	var me: CharacterView = views.get(my_id)
 	if me != null:
-		camera.position = me.position + Vector2(0, -40)
+		# La cámara sigue al jugador, adelantándose un poco hacia el rival para
+		# que no quede oculto tras los botones.
+		var look := Vector2.ZERO
+		var foe: CharacterView = views.get(enemy_id)
+		if foe != null:
+			look = ((foe.position - me.position) * 0.3).limit_length(220.0)
+		camera.position = me.position + look + Vector2(0, -40)
 	_shake = maxf(0.0, _shake - delta * 2.5)
 	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * _shake * 22.0
 
